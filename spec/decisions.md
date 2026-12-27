@@ -33,6 +33,10 @@ Why: one spelling per name across hosts, no Unicode look-alikes, and no identifi
 Alternative: require the else and a final `true` clause.
 Why: the book's `if` has an optional else. It is the one place where an absent result is silent, so it is listed here.
 
+**D26. A segment of a qualified name may be a keyword or a reserved word: `test/eval`, `if/then`.**
+Alternative: reject a qualified name that has such a segment.
+Why: the owner, 2026-12-27: "allows. Those are essentially syntax keywords." They are words of the language's own syntax, so they are refused as a whole name. A segment binds nothing, and a host has names of its own.
+
 ## Values
 
 **D3. One number type: finite binary64, no NaN, no infinities, no negative zero.**

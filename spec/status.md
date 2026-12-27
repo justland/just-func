@@ -5,7 +5,7 @@ As of 2026-12-27. Not normative.
 The grammar of 0.1 is complete enough to implement, and the Rust parser in [rs/just-func](../rs/just-func/README.md) reads all of it.
 No rule of [grammar.md](./grammar.md) is unimplemented.
 Both normative pages are still marked "draft for review".
-Three points are not settled. They are listed [below](#open-points).
+One point is not settled. It is listed [below](#open-points).
 
 ## Rules and where they are shown
 
@@ -68,7 +68,7 @@ The order of errors under that table is read as written.
 |---|---|---|---|---|
 | `name` | yes | `names.rs` | 03 calling a function | 04 === is not a name |
 | `identifier`, `lower`, `digit` | yes | `names.rs` | 04 letters and digits | 04 leading digit; 04 upper case |
-| `qualified` | yes (see Q2) | `names.rs` | 13 a granted host function; three segments: `tests/api.rs` a_qualified_name_may_have_three_segments | 04 a qualified name with an empty segment |
+| `qualified` | yes | `names.rs` | 13 a granted host function; 13 a segment may be a reserved word; 13 a segment may be a keyword; three segments: `tests/api.rs` a_qualified_name_may_have_three_segments | 04 a qualified name with an empty segment |
 | `operator` (10) | yes | `names.rs` | each is a core function that some case uses | 04 === is not a name |
 | Keywords (13) | yes | `names.rs` | each selects its form, above | 01 a definition cannot take a keyword |
 | Reserved words (36) | yes | `names.rs` | cannot accept | 01 a definition cannot take a reserved word; 04 let cannot bind, one case per word |
@@ -87,17 +87,12 @@ The same sentence also reaches I-JSON's advice against more precision than binar
 Recommendation: keep what the parser does, and reword the sentence to "I-JSON, made stricter by the rules below, except that noncharacters are accepted and extra precision is rounded".
 Hosts differ less on noncharacters than on surrogates, and text from outside may hold them.
 
-**Q2. May a segment of a qualified name be a reserved word or a keyword?** (undecided)
-grammar.md §5 says a program cannot refer to a reserved identifier. The segments of `qualified` are identifiers.
-The parser checks only the whole name.
-Example: a host may register `test/eval` or `if/then`, and a program may call it.
-Recommendation: allow it, and say so. A segment is not a binding, and hosts have names of their own.
+## Settled by the owner
 
-**Q3. Which repository holds the crate `just-func`?** (not a language question)
-[justland/just-func-rust](https://github.com/justland/just-func-rust) holds a placeholder: one crate at `0.0.0-alpha` whose only test is `2 + 2`.
-It is the repository behind the crates.io name `just-func`, last published in 2021.
-The interpreter here has the same name, version `0.1.0`, `publish = false`, and shares no code with it.
-Recommendation: keep the code here beside the spec and the suite, publish `just-func` from here when 0.1 is final, and then archive the other repository.
+**Q2.** A segment of a qualified name may be a reserved word or a keyword, as in `test/eval`. Recorded as [D26](./decisions.md).
+
+**Q3.** The crate `just-func` is published from this repository once 0.1 is final, and [justland/just-func-rust](https://github.com/justland/just-func-rust) is archived after that.
+Neither is done yet. Today that repository holds the crates.io name with a placeholder, `0.0.0-alpha`, and the crate here is `0.1.0` with `publish = false`.
 
 ## Not in 0.1, on purpose
 
