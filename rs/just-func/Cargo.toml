@@ -1,0 +1,19 @@
+[package]
+name = "just-func"
+version = "0.1.0"
+edition = "2021"
+description = "Reference interpreter for the just-func language, version 0.1"
+license = "MIT"
+repository = "https://github.com/justland/just-func"
+publish = false
+
+[lib]
+name = "just_func"
+
+# No dependencies, on purpose: the parser, the number formatting and the
+# budgets are part of the language definition, and a small audited core is
+# what a host embeds or compiles to WebAssembly.
+[dependencies]
+
+# Keeps this crate its own workspace, apart from the pnpm package at the root.
+[workspace]
