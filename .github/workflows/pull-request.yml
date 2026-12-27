@@ -7,3 +7,15 @@ on:
 jobs:
   code:
     uses: justland/.github/.github/workflows/pnpm-verify.yml@main
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: rs/just-func
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo test --locked

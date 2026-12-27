@@ -362,3 +362,19 @@ fn long_chains_of_closures_are_released_on_a_small_stack() {
         assert_eq!(code(&body(objects, &options)), "invalid-result");
     });
 }
+
+// The suite's fixtures all have two segments, so the longer form is shown here.
+#[test]
+fn a_qualified_name_may_have_three_segments() {
+    let mut registry = Registry::new();
+    registry
+        .register("math/angle/zero", 0, |_| Ok(Data::Number(0.0)))
+        .unwrap();
+    let options = Options {
+        registry: Some(&registry),
+        grant: &["math/angle/zero"],
+        ..Options::default()
+    };
+    let outcome = body(r#"["just-func","0.1",["math/angle/zero"]]"#, &options);
+    assert_eq!(outcome.result, Ok(Data::Number(0.0)));
+}
