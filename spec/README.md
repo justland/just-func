@@ -7,6 +7,7 @@ Draft for review. `just-func` is a functional Lisp whose source is JSON, meant t
 | [grammar.md](./grammar.md) | which JSON texts are accepted (the parsing profile) and which of them are programs (the grammar) |
 | [semantics.md](./semantics.md) | what a program means: values, scoping, evaluation, functions, modules, the core library, capabilities, budgets, errors |
 | [decisions.md](./decisions.md) | the choices behind both, each with its alternative, and where 0.1 departs from the earlier books and schema |
+| [status.md](./status.md) | how much of the grammar the parser reads, and the open points |
 | [../conformance/](../conformance/README.md) | the cases every implementation must pass |
 | [../rs/just-func/](../rs/just-func/README.md) | the reference interpreter |
 

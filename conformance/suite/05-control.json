@@ -72,6 +72,7 @@
     {"name": "do gives its last value", "expr": ["do", 1, 2, 3], "result": 3, "usage": {"steps": 4, "memory": 0}},
     {"name": "do with one expression", "expr": ["do", 1], "result": 1},
     {"name": "do needs an expression", "expr": ["do"], "error": "invalid-form"},
-    {"name": "do stops at the first error", "expr": ["do", ["/", 1, 0], ["not", 1]], "error": "division-by-zero"}
+    {"name": "do stops at the first error", "expr": ["do", ["/", 1, 0], ["not", 1]], "error": "division-by-zero"},
+    {"name": "cond with one clause", "expr": ["cond", [true, 1]], "result": 1}
   ]
 }
