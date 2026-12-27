@@ -1,0 +1,13 @@
+package main
+import ("encoding/json";"fmt";"os")
+func main() {
+	es, _ := os.ReadDir("in")
+	for _, e := range es {
+		b, _ := os.ReadFile("in/" + e.Name())
+		var v any
+		if err := json.Unmarshal(b, &v); err != nil { fmt.Println(e.Name(), "ERR", err); continue }
+		o, err := json.Marshal(v)
+		if err != nil { fmt.Println(e.Name(), "READ-CANNOT-WRITE", err); continue }
+		fmt.Printf("%s OK %x\n", e.Name(), o)
+	}
+}

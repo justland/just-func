@@ -1,0 +1,16 @@
+fn hex(s: &str) -> String { s.bytes().map(|b| format!("{b:02x}")).collect() }
+fn main() {
+    let which = std::env::args().nth(1).unwrap();
+    let mut files: Vec<_> = std::fs::read_dir("in").unwrap().map(|e| e.unwrap().path()).collect();
+    files.sort();
+    for f in files {
+        let b = std::fs::read(&f).unwrap();
+        let name = f.file_name().unwrap().to_string_lossy().into_owned();
+        let out = if which == "serde" {
+            serde_json::from_slice::<serde_json::Value>(&b).map(|v| v.to_string()).map_err(|e| e.to_string())
+        } else {
+            just_func::parse_json(&b, 64).map(|v| v.to_json()).map_err(|e| e.to_string())
+        };
+        match out { Ok(o) => println!("{name} OK {}", hex(&o)), Err(e) => println!("{name} ERR {e}") }
+    }
+}

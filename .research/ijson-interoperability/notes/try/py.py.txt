@@ -1,0 +1,7 @@
+import json,os
+for f in sorted(os.listdir('in')):
+    try:
+        v=json.loads(open('in/'+f,'rb').read())
+        try: print(f,'OK',json.dumps(v,ensure_ascii=False,separators=(',',':')).encode().hex())
+        except UnicodeError as e: print(f,'READ-CANNOT-WRITE',type(e).__name__, json.dumps(v))
+    except Exception as e: print(f,'ERR',type(e).__name__)
