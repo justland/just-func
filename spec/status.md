@@ -114,12 +114,15 @@ What exists today:
 
 - A program with no granted host function can only compute.
 - A host can call an export with the datum as an argument. The datum stays data.
+- A host can [load a program once and run it many times](../rs/just-func/README.md#load-once-run-many-times). Each run has its own counters.
 - Five budgets bound a run: steps, depth, memory, output and source bytes.
 
 What does not:
 
 - Nothing makes an export return a boolean. The host checks the result.
-- Each run loads the source again, and loading is not charged to steps. There is no load once, run many.
+- Loading is not charged to steps.
+- A loaded program stays on the thread that loaded it.
+- Each run evaluates the definitions again and copies the datum in.
 - The memory budget counts all that was allocated, not what is live.
 - There is only the Rust crate. No binding or WebAssembly build exists.
 - There are no regular expressions and no case mapping.

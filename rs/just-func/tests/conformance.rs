@@ -10,8 +10,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 
 use just_func::{
-    core_function_names, parse_json, run, Data, Entry, ErrorKind, HostError, Limits, ModuleSource, Options, Registry,
-    Resolver,
+    core_function_names, load, parse_json, run, Data, Entry, ErrorKind, HostError, Limits, LoadError, ModuleSource,
+    Options, Outcome, Registry, Resolver, Usage,
 };
 
 fn suite_dir() -> PathBuf {
@@ -229,7 +229,36 @@ fn run_case(file: &str, case: &Data, tally: &mut Tally) {
     };
     let outcome = run(&source, entry, &options).unwrap_or_else(|refused| panic!("{label}: {refused}"));
 
+    // Loading once must give what loading each time gives, also on a second run.
+    let mut differs = Vec::new();
+    let first_emitted = emitted.replace(Vec::new());
+    match load(&source, &options) {
+        Ok(loaded) => {
+            for nth in ["first", "second"] {
+                let again = loaded.run(entry);
+                let again_emitted = emitted.replace(Vec::new());
+                if again != outcome || again_emitted != first_emitted {
+                    differs.push(format!("the {nth} run of the loaded program differs: {again:?}"));
+                }
+            }
+        }
+        Err(LoadError::Invalid(error)) => {
+            let again = Outcome {
+                result: Err(error),
+                usage: Usage::default(),
+            };
+            if again != outcome {
+                differs.push(format!("loading alone differs: {again:?}"));
+            }
+        }
+        Err(refused) => panic!("{label}: {refused}"),
+    }
+    emitted.replace(first_emitted);
+
     tally.cases += 1;
+    tally
+        .failures
+        .extend(differs.into_iter().map(|d| format!("{label}: {d}")));
     let mut fail = |message: String| tally.failures.push(format!("{label}: {message}"));
 
     match (case.get("result"), case.get("error")) {

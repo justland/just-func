@@ -86,21 +86,67 @@ pub struct Outcome {
     pub usage: Usage,
 }
 
-/// Loads the entry document and what it imports, then evaluates the entry
-/// (spec/semantics.md §11).
+/// A program that was loaded once, to be run any number of times.
 ///
-/// `Err` means the run was refused before it started; a program that fails
-/// gives `Ok` with an error in [`Outcome::result`].
-pub fn run(source: &[u8], entry: Entry<'_>, options: &Options<'_>) -> Result<Outcome, Refused> {
+/// Every run starts from nothing: it has its own counters, evaluates the
+/// definitions again, and gives the same outcome as [`run`] with the same
+/// source, entry and options, however the runs before it ended. The budgets are
+/// those given to [`load`], in full for each run.
+///
+/// It is neither `Send` nor `Sync`: load one for each thread.
+pub struct Loaded<'a> {
+    program: ast::Program,
+    /// The host functions granted at load, in the order the program names them.
+    hosts: Vec<&'a host::HostFn>,
+    limits: Limits,
+}
+
+/// Why [`load`] gave no program.
+#[derive(Debug, Clone, PartialEq)]
+pub enum LoadError {
+    /// The run was refused before it started.
+    Refused(Refused),
+    /// The program has a load error (spec/semantics.md §3).
+    Invalid(Error),
+}
+
+impl std::fmt::Display for LoadError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            LoadError::Refused(refused) => refused.fmt(f),
+            LoadError::Invalid(error) => error.fmt(f),
+        }
+    }
+}
+
+impl std::error::Error for LoadError {}
+
+/// Loads the entry document and what it imports: reads, checks and resolves
+/// every name. Nothing is evaluated.
+///
+/// ```
+/// use just_func::{load, Data, Entry, Options};
+///
+/// let source = br#"["just-func", "0.1", ["export", "adult", ["fn", ["age"], [">=", ["$", "age"], 18]]]]"#;
+/// let program = load(source, &Options::default()).unwrap();
+/// for (age, adult) in [(17.0, false), (30.0, true)] {
+///     let outcome = program.run(Entry::Call("adult", &[Data::Number(age)]));
+///     assert_eq!(outcome.result, Ok(Data::Bool(adult)));
+/// }
+/// ```
+///
+/// The grant and the resolver are used here and fixed for every run of the
+/// result, because names are resolved now.
+pub fn load<'a>(source: &[u8], options: &Options<'a>) -> Result<Loaded<'a>, LoadError> {
     let limits = options.limits;
     if limits.depth > MAX_DEPTH {
-        return Err(Refused::DepthBudgetTooLarge {
+        return Err(LoadError::Refused(Refused::DepthBudgetTooLarge {
             requested: limits.depth,
             supported: MAX_DEPTH,
-        });
+        }));
     }
 
-    // The grant: the registry entries this run may use, and nothing else.
+    // The grant: the registry entries this program may use, and nothing else.
     let mut hosts = Vec::new();
     let mut granted = BTreeMap::new();
     if let Some(registry) = options.registry {
@@ -121,26 +167,40 @@ pub fn run(source: &[u8], entry: Entry<'_>, options: &Options<'_>) -> Result<Out
         resolver: options.resolver.unwrap_or(&no_modules),
         granted: &granted,
     };
-    let program = match load::load(options.entry_id, source, &config) {
-        Ok(program) => program,
-        Err(error) => {
-            return Ok(Outcome {
-                result: Err(error),
-                usage: Usage::default(),
-            })
-        }
-    };
+    let program = load::load(options.entry_id, source, &config).map_err(LoadError::Invalid)?;
+    Ok(Loaded { program, hosts, limits })
+}
 
-    let mut machine = eval::Machine::new(&program, &hosts, limits);
-    let result = machine.run(match entry {
-        Entry::Body => None,
-        Entry::Call(name, arguments) => Some((name, arguments)),
-    });
-    Ok(Outcome {
-        result,
-        usage: Usage {
-            steps: machine.steps,
-            memory: machine.memory,
-        },
-    })
+impl Loaded<'_> {
+    /// Evaluates the entry (spec/semantics.md §11, steps 2 to 5).
+    pub fn run(&self, entry: Entry<'_>) -> Outcome {
+        let mut machine = eval::Machine::new(&self.program, &self.hosts, self.limits);
+        let result = machine.run(match entry {
+            Entry::Body => None,
+            Entry::Call(name, arguments) => Some((name, arguments)),
+        });
+        Outcome {
+            result,
+            usage: Usage {
+                steps: machine.steps,
+                memory: machine.memory,
+            },
+        }
+    }
+}
+
+/// Loads the entry document and what it imports, then evaluates the entry
+/// (spec/semantics.md §11). To run one program many times, use [`load`].
+///
+/// `Err` means the run was refused before it started; a program that fails
+/// gives `Ok` with an error in [`Outcome::result`].
+pub fn run(source: &[u8], entry: Entry<'_>, options: &Options<'_>) -> Result<Outcome, Refused> {
+    match load(source, options) {
+        Ok(loaded) => Ok(loaded.run(entry)),
+        Err(LoadError::Refused(refused)) => Err(refused),
+        Err(LoadError::Invalid(error)) => Ok(Outcome {
+            result: Err(error),
+            usage: Usage::default(),
+        }),
+    }
 }
