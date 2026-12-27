@@ -20,5 +20,5 @@ jobs:
       run:
         working-directory: rs/just-func
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - run: cargo test --locked
