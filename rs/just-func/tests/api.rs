@@ -5,8 +5,8 @@
 use std::thread;
 
 use just_func::{
-    run, Data, Entry, ErrorKind, HostError, Limits, ModuleSource, Options, Outcome, Refused, Registry, RegistryError,
-    Resolver, MAX_DEPTH,
+    load, run, Data, Entry, ErrorKind, HostError, Limits, LoadError, Loaded, ModuleSource, Options, Outcome, Refused,
+    Registry, RegistryError, Resolver, MAX_DEPTH,
 };
 
 fn code(outcome: &Outcome) -> &'static str {
@@ -377,4 +377,84 @@ fn a_qualified_name_may_have_three_segments() {
     };
     let outcome = body(r#"["just-func","0.1",["math/angle/zero"]]"#, &options);
     assert_eq!(outcome.result, Ok(Data::Number(0.0)));
+}
+
+/// Runs `loaded` once and checks it against loading and running from nothing.
+fn same_as_fresh(loaded: &Loaded<'_>, source: &str, argument: &Data, options: &Options<'_>) -> Outcome {
+    let arguments = std::slice::from_ref(argument);
+    let outcome = loaded.run(Entry::Call("f", arguments));
+    let fresh = run(source.as_bytes(), Entry::Call("f", arguments), options).unwrap();
+    assert_eq!(outcome, fresh);
+    outcome
+}
+
+#[test]
+fn each_run_of_a_loaded_program_has_budgets_of_its_own() {
+    let source = r#"["just-func","0.1",
+        ["def","base",["list",1,2]],
+        ["export","f",["fn",[["n","integer"]],["length",["concat",["$","base"],["range",["$","n"]]]]]]]"#;
+    for (limits, over) in [
+        (
+            Limits {
+                steps: 40,
+                ..Limits::default()
+            },
+            "step-limit-exceeded",
+        ),
+        (
+            Limits {
+                memory: 40,
+                ..Limits::default()
+            },
+            "memory-limit-exceeded",
+        ),
+    ] {
+        let options = Options {
+            limits,
+            ..Options::default()
+        };
+        let loaded = load(source.as_bytes(), &options).unwrap();
+        let first = same_as_fresh(&loaded, source, &Data::Number(5.0), &options);
+        assert_eq!(first.result, Ok(Data::Number(7.0)));
+
+        // A run that goes over, then one that fails, leave nothing behind.
+        let big = same_as_fresh(&loaded, source, &Data::Number(1000.0), &options);
+        assert_eq!(code(&big), over);
+        let wrong = same_as_fresh(&loaded, source, &Data::Bool(true), &options);
+        assert_eq!(code(&wrong), "type-mismatch");
+
+        // Many runs that together charge far more than one budget.
+        for _ in 0..100 {
+            assert_eq!(same_as_fresh(&loaded, source, &Data::Number(5.0), &options), first);
+        }
+    }
+}
+
+#[test]
+fn a_run_that_failed_inside_a_function_leaves_it_callable() {
+    let source = r#"["just-func","0.1",
+        ["def","half",["fn",["d"],["/",1,["$","d"]]]],
+        ["export","f",["fn",["d"],["half",["$","d"]]]]]"#;
+    let options = Options::default();
+    let loaded = load(source.as_bytes(), &options).unwrap();
+    let zero = same_as_fresh(&loaded, source, &Data::Number(0.0), &options);
+    assert_eq!(code(&zero), "division-by-zero");
+    let two = same_as_fresh(&loaded, source, &Data::Number(2.0), &options);
+    assert_eq!(two.result, Ok(Data::Number(0.5)));
+}
+
+#[test]
+fn a_load_error_or_refusal_is_reported_by_load() {
+    let error = load(br#"["just-func","0.1",["nope"]]"#, &Options::default()).map(|_| ());
+    assert!(matches!(error, Err(LoadError::Invalid(error)) if error.code() == "unknown-identifier"));
+
+    let options = Options {
+        limits: Limits {
+            depth: MAX_DEPTH + 1,
+            ..Limits::default()
+        },
+        ..Options::default()
+    };
+    let refused = load(br#"["just-func","0.1",1]"#, &options).map(|_| ());
+    assert!(matches!(refused, Err(LoadError::Refused(_))));
 }
