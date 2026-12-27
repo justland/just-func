@@ -9,7 +9,12 @@ What a program means is in [semantics.md](./semantics.md).
 
 ## 1. Parsing profile
 
-The profile is [I-JSON (RFC 7493)](https://www.rfc-editor.org/rfc/rfc7493) with every recommendation turned into a requirement, plus limits.
+The profile is [I-JSON (RFC 7493)](https://www.rfc-editor.org/rfc/rfc7493) with these differences, spelled out in the rules below.
+
+- **Stricter:** a byte order mark, a number that is not finite in binary64, and an integer token past 2^53 - 1 are refused, and depth and size are limited.
+- **Looser:** noncharacters are accepted, and a number with more precision than binary64 holds is rounded.
+
+The advice RFC 7493 gives to protocol designers (ignoring unknown members, how to write times and binary data) is not part of the profile.
 An implementation MUST reject a document that breaks any rule below, and MUST NOT repair it.
 
 | # | Rule |
@@ -17,7 +22,7 @@ An implementation MUST reject a document that breaks any rule below, and MUST NO
 | P1 | The document is one JSON value as defined by [RFC 8259](https://www.rfc-editor.org/rfc/rfc8259), with optional whitespace (space, tab, line feed, carriage return) around it and nothing else. No comments, trailing commas, single quotes, `NaN`, `Infinity`, hexadecimal numbers or leading zeros. |
 | P2 | The text is UTF-8 without a byte order mark. |
 | P3 | Names within one object are unique. Names are compared after unescaping, by code point. |
-| P4 | Every string is a sequence of Unicode scalar values. A `\u` escape of a surrogate is accepted only as a high surrogate followed at once by a low surrogate; the pair denotes one scalar value. |
+| P4 | Every string is a sequence of Unicode scalar values. A `\u` escape of a surrogate is accepted only as a high surrogate followed at once by a low surrogate; the pair denotes one scalar value. Noncharacters, such as U+FFFF and U+FDD0, are scalar values and are accepted. |
 | P5 | Control characters U+0000 to U+001F appear in strings only as escapes. |
 | P6 | A number token is converted to the nearest binary64 value, ties to even. The result MUST be finite. |
 | P7 | A number token without a fraction and without an exponent MUST denote an integer of magnitude at most 9007199254740991 (2^53 - 1). |

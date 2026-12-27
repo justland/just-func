@@ -99,9 +99,13 @@ Why: a program that could catch `step-limit-exceeded` could ignore its budget. C
 Alternative: wall-clock time and real memory, measured by each host.
 Why: only counted costs fail at the same point in every host. Memory counts allocation, not live data, because garbage collectors differ. One depth number bounds source nesting, evaluation, value nesting and import chains. Defaults: 1000000 steps, depth 128, 1000000 memory, 100000 output, 262144 source bytes. Time is left to the host as an outer limit.
 
-**D18. The parsing profile is stricter than I-JSON: duplicate names, lone surrogates, numbers out of range and whole numbers past 2^53 − 1 are errors.**
+**D18. The parsing profile is stricter than I-JSON: duplicate names, lone surrogates, numbers out of range and whole numbers past 2^53 − 1 are errors.** (D27 names where it is looser.)
 Alternative: accept what each host's JSON parser accepts.
 Why: parsers disagree exactly there, and a document two hosts read differently is two programs. YAML and JSONC are not source formats (R4); a tool may convert them.
+
+**D27. The profile is I-JSON with named exceptions: noncharacters are accepted, and extra precision is rounded.**
+Alternative: I-JSON whole, which forbids noncharacters.
+Why: the owner was asked, 2026-12-27: "Do you agree with "I-JSON with named exceptions" as the wording for just-func's spec, with characters such as \uffff allowed?" and answered "yes". Every parser tried keeps noncharacters, no reason for the ban is recorded, and Unicode does not make them illegal in interchange ([study](../.research/ijson-interoperability/conclusion.md)).
 
 ## Implementation
 
