@@ -1,5 +1,5 @@
 {
-  "description": "The parsing profile: strict I-JSON. Every program here is source text, because most of them are not JSON a suite file could hold as a value.",
+  "description": "The parsing profile: I-JSON with named exceptions. Every program here is source text, because most of them are not JSON a suite file could hold as a value.",
   "cases": [
     {"name": "duplicate name", "program": "[\"just-func\",\"0.1\",{\"a\":1,\"a\":2}]", "error": "invalid-json"},
     {"name": "duplicate name with equal values", "program": "[\"just-func\",\"0.1\",{\"a\":1,\"a\":1}]", "error": "invalid-json"},
@@ -101,6 +101,8 @@
     {"name": "source size is counted in bytes, not characters", "program": "[\"just-func\",\"0.1\",\"é\"]", "error": "source-limit-exceeded", "limits": {"source-bytes": 23}},
     {"name": "source size in bytes, exactly", "program": "[\"just-func\",\"0.1\",\"é\"]", "result": "é", "limits": {"source-bytes": 24}},
     {"name": "the source budget is checked before the text is read", "program": "this is not JSON at all", "error": "source-limit-exceeded", "limits": {"source-bytes": 5}},
-    {"name": "a zero source budget", "program": "[\"just-func\",\"0.1\",1]", "error": "source-limit-exceeded", "limits": {"source-bytes": 0}}
+    {"name": "a zero source budget", "program": "[\"just-func\",\"0.1\",1]", "error": "source-limit-exceeded", "limits": {"source-bytes": 0}},
+    {"name": "a noncharacter written as an escape is accepted", "program": "[\"just-func\",\"0.1\",\"\\uffff\"]", "result": "\uffff"},
+    {"name": "a noncharacter written as UTF-8 is accepted", "program": "[\"just-func\",\"0.1\",\"﷐\"]", "result": "\ufdd0"}
   ]
 }

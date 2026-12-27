@@ -5,7 +5,7 @@ As of 2026-12-27. Not normative.
 The grammar of 0.1 is complete enough to implement, and the Rust parser in [rs/just-func](../rs/just-func/README.md) reads all of it.
 No rule of [grammar.md](./grammar.md) is unimplemented.
 Both normative pages are still marked "draft for review".
-One point is not settled. It is listed [below](#open-points).
+No point of the grammar is open. What the owner settled is listed [below](#settled-by-the-owner).
 
 ## Rules and where they are shown
 
@@ -19,7 +19,7 @@ Case names are from [conformance/suite](../conformance/suite), after the two-dig
 | P1 one JSON value, RFC 8259 | yes | `json.rs` | 01 whitespace around the document | 02 trailing comma in an array |
 | P2 UTF-8, no byte order mark | yes | `json.rs` | 02 names that differ only by normalization are distinct | 02 byte order mark; 02 invalid UTF-8 byte |
 | P3 unique names | yes | `json.rs` | 02 names that differ only by case are distinct | 02 duplicate name |
-| P4 Unicode scalar values | yes (see Q1) | `json.rs` | 02 names are ordered by code point, not by UTF-16 unit | 02 lone high surrogate |
+| P4 Unicode scalar values | yes | `json.rs` | 02 names are ordered by code point, not by UTF-16 unit; 02 a noncharacter written as an escape is accepted; 02 a noncharacter written as UTF-8 is accepted | 02 lone high surrogate |
 | P5 control characters escaped | yes | `json.rs` | 02 all short escapes | 02 raw tab in a string |
 | P6 nearest binary64, finite | yes | `number.rs` | 02 names that differ only by normalization are distinct | 02 a number too large for binary64 |
 | P7 integer tokens within 2^53 - 1 | yes | `number.rs` | 02 the largest integer | 02 an integer past 2^53 - 1 |
@@ -74,20 +74,9 @@ The order of errors under that table is read as written.
 | Reserved words (36) | yes | `names.rs` | cannot accept | 01 a definition cannot take a reserved word; 04 let cannot bind, one case per word |
 | Core names cannot be bound | yes | `load.rs` | cannot accept | 01 a definition cannot take a core function name; 04 let cannot bind, one case per identifier |
 
-## Open points
-
-Each needs the owner. Nothing here changes a decision.
-
-**Q1. Are noncharacters allowed in strings?** (contradiction)
-grammar.md §1 says the profile is I-JSON with every recommendation turned into a requirement.
-I-JSON says strings MUST NOT include noncharacters ([RFC 7493 §2.1](https://www.rfc-editor.org/rfc/rfc7493#section-2.1)).
-P4 allows every Unicode scalar value, and the parser accepts them.
-Example: `["just-func", "0.1", "\uffff"]` gives a string today.
-The same sentence also reaches I-JSON's advice against more precision than binary64 holds, while P6 rounds: `0.1000000000000000000001` is accepted.
-Recommendation: keep what the parser does, and reword the sentence to "I-JSON, made stricter by the rules below, except that noncharacters are accepted and extra precision is rounded".
-Hosts differ less on noncharacters than on surrogates, and text from outside may hold them.
-
 ## Settled by the owner
+
+**Q1.** Noncharacters are accepted. The parsing profile is I-JSON with named exceptions ([grammar.md §1](./grammar.md#1-parsing-profile), [D27](./decisions.md)).
 
 **Q2.** A segment of a qualified name may be a reserved word or a keyword, as in `test/eval`. Recorded as [D26](./decisions.md).
 
