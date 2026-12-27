@@ -1,0 +1,17 @@
+cases = {
+ "01-nonchar-escape": rb'["\uffff"]',
+ "02-nonchar-raw": b'["\xef\xbf\xbf"]',
+ "03-nonchar-fdd0-raw": b'["\xef\xb7\x90"]',
+ "04-fffe-starts-string": b'["\xef\xbf\xbea"]',
+ "05-fffe-starts-document": b'\xef\xbf\xbe["a"]',
+ "06-bom-starts-document": b'\xef\xbb\xbf["a"]',
+ "07-bom-starts-string": b'["\xef\xbb\xbfa"]',
+ "08-lone-surrogate-escape": rb'["\ud800"]',
+ "09-lone-surrogate-raw": b'["\xed\xa0\x80"]',
+ "10-duplicate-name": b'{"a":1,"a":2}',
+ "11-int-past-2p53": b'[9007199254740993]',
+ "12-1e400": b'[1e400]',
+ "13-minus-zero": b'[-0]',
+ "14-minus-zero-float": b'[-0.0]',
+}
+for k,v in cases.items(): open("in/"+k,"wb").write(v)

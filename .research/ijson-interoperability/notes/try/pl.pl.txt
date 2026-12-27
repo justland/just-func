@@ -1,0 +1,4 @@
+use JSON::PP;
+for my $f (sort glob "in/*") { open my $h,'<:raw',$f; local $/; my $b=<$h>;
+  my $j=JSON::PP->new->utf8->allow_nonref; my $v=eval{$j->decode($b)};
+  if($@){print "$f ERR\n";next} my $o=eval{$j->canonical->encode($v)}; print "$f ", ($@?"READ-CANNOT-WRITE":"OK ".unpack('H*',$o)),"\n" }

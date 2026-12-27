@@ -1,0 +1,10 @@
+import fs from 'node:fs'
+const mode = process.argv[2]
+const parse = mode === 'jsonc' ? (await import(process.argv[3])).jsonc.parse : JSON.parse
+for (const f of fs.readdirSync('in').sort()) {
+  try {
+    const b = fs.readFileSync('in/' + f)
+    const text = mode === 'decoder' ? new TextDecoder().decode(b) : b.toString('utf8')
+    console.log(f, 'OK', Buffer.from(JSON.stringify(parse(text)) ?? 'undefined').toString('hex'))
+  } catch (e) { console.log(f, 'ERR', e.constructor.name) }
+}
