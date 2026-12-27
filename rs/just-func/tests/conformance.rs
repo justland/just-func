@@ -21,12 +21,15 @@ fn suite_dir() -> PathBuf {
 /// The host functions every runner provides (conformance/README.md).
 fn fixtures(emitted: Rc<RefCell<Vec<Data>>>) -> Registry {
     let mut registry = Registry::new();
-    registry
-        .register("test/echo", 1, |args| match args {
-            [value] => Ok(value.clone()),
-            _ => Err(HostError),
-        })
-        .unwrap();
+    // The last two have a reserved word and a keyword as a segment (D26).
+    for name in ["test/echo", "test/eval", "if/then"] {
+        registry
+            .register(name, 1, |args| match args {
+                [value] => Ok(value.clone()),
+                _ => Err(HostError),
+            })
+            .unwrap();
+    }
     registry
         .register("test/emit", 1, move |args| match args {
             [value] => {

@@ -49,6 +49,9 @@
     {"name": "a host function that is charged past the budget does not run", "expr": ["test/emit", 1], "error": "step-limit-exceeded", "grant": ["test/emit"], "limits": {"steps": 3}, "emitted": []},
     {"name": "a host name cannot be bound", "expr": ["let", [["test/echo", 1]], 1], "error": "invalid-identifier", "grant": ["test/echo"]},
     {"name": "a definition may share the word of a host namespace", "program": ["just-func", "0.1", ["def", "test", 5], ["test/echo", ["$", "test"]]], "result": 5, "grant": ["test/echo"]},
-    {"name": "a grant may repeat a name", "expr": ["test/echo", 1], "result": 1, "grant": ["test/echo", "test/echo"]}
+    {"name": "a grant may repeat a name", "expr": ["test/echo", 1], "result": 1, "grant": ["test/echo", "test/echo"]},
+    {"name": "a segment may be a reserved word", "expr": ["test/eval", 1], "grant": ["test/eval"], "result": 1},
+    {"name": "a segment may be a keyword", "expr": ["if/then", 1], "grant": ["if/then"], "result": 1},
+    {"name": "an ungranted name with a reserved segment is unknown", "expr": ["test/eval", 1], "error": "unknown-identifier"}
   ]
 }

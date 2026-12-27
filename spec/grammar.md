@@ -110,6 +110,7 @@ digit       := <"0" … "9"> ;
 - An `identifier` is what a program can bind: a module alias, a definition, a `let` binding, a parameter.
 - A `qualified` name refers to an export of an imported module (`alias/name`) or to a host function (`namespace/name`, `namespace/sub/name`).
 - An `operator` is the name of a core function.
+- A segment of a `qualified` name MAY be a keyword or a reserved word, as in `test/eval` or `if/then`. The two lists below apply to a whole name.
 
 ### Keywords
 

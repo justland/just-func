@@ -74,6 +74,8 @@ Host functions that every runner registers. A program can call one only when the
 | `test/negative-zero` | 1 | Returns negative zero. |
 | `test/deep` | 1 | Given an integer `n` from 1 to 10000, returns an empty list wrapped in `n − 1` lists (nesting `n`). Otherwise fails. |
 | `test/work` | 50 | Returns null. |
+| `test/eval` | 1 | As `test/echo`. Its second segment is a reserved word. |
+| `if/then` | 1 | As `test/echo`. Its first segment is a keyword. |
 
 A host language that cannot produce NaN or negative zero returns the nearest thing it has that is not data for `test/not-data`, and 0 for `test/negative-zero`.
 
