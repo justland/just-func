@@ -12,6 +12,8 @@ What prior art, papers and real languages resemble `just-func`, and what feasibi
 
 Feasible as a small, restricted expression language whose spec and conformance suite lead the code. The full plan (four native interpreters, ratio type, structural types, standard library, package manager, per-package spec packages) is not realistic at one maintainer's scale. "Secure by default" is achievable only if the spec fixes it; it is not true of the design today. No project found covers the whole goal set, but the core is well served by existing tools.
 
+**After the owner's answers and the deep comparisons:** build our own core rather than adopt, since user functions and modules are essential and senders are untrusted. See [comparisons](comparisons/README.md).
+
 ## Reference
 
 ### Closest existing work
