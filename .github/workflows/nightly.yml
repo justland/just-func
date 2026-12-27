@@ -9,6 +9,8 @@ on:
 
 jobs:
   code:
+    permissions:
+      contents: read
     uses: justland/.github/.github/workflows/pnpm-verify.yml@main
     with:
       os: '["macos-latest"]'
