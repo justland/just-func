@@ -7,6 +7,9 @@ on:
 jobs:
   code:
     uses: justland/.github/.github/workflows/pnpm-verify.yml@main
+    with:
+      # macOS runs nightly instead (nightly.yml): its runners are often not available.
+      os: '["ubuntu-latest", "windows-latest"]'
 
   rust:
     runs-on: ubuntu-latest
