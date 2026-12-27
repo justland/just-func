@@ -39,3 +39,4 @@ In notes/.
 - Q1: user-defined functions and modules are essential.
 - Q2: programs may come from untrusted parties.
 - Q3: the hosts are the most popular server-side and client-side languages, plus Rust.
+- Q4: PHP moves to the second phase, so the first release need not support it.

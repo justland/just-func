@@ -19,4 +19,4 @@ December 2026. "Us" is `just-func`. Most of our strengths are design intent: not
 
 - None meets all three owner requirements: user functions and modules, untrusted senders, popular server and client hosts plus Rust.
 - Build, borrowing from the above. A single Rust core compiled natively and to Wasm, counting budgets inside the core, is the leading shape.
-- Open: Q4, is PHP a first-wave host, and may its package depend on a native library?
+- Q4 answered: PHP is second phase. Whether its package may depend on a native library is decided then.
